@@ -50,6 +50,10 @@ These lists are incomplete and are intended to give a broad description of what'
 
 Until the Ruby implementation of OpenTelemetry Metrics becomes stable, the functionality to create and export metrics will remain in a gem separate from the stable features available from the `opentelemetry-sdk`.
 
+## Concurrency
+
+All methods of `MeterProvider`, `MetricReader` and the instruments are safe to call concurrently from multiple threads. The built-in exemplar reservoirs are not synchronized yet; see [issue #2367](https://github.com/open-telemetry/opentelemetry-ruby/issues/2367).
+
 ## How do I get started?
 
 Install the gems using:

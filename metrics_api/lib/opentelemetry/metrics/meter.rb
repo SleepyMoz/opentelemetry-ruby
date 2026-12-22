@@ -7,6 +7,8 @@
 module OpenTelemetry
   module Metrics
     # No-op implementation of Meter.
+    #
+    # All methods are safe to call concurrently from multiple threads.
     class Meter
       COUNTER = Instrument::Counter.new
       OBSERVABLE_COUNTER = Instrument::ObservableCounter.new

@@ -10,6 +10,8 @@ module OpenTelemetry
       module Instrument
         # {SynchronousInstrument} contains the common functionality shared across
         # the synchronous instruments SDK instruments.
+        #
+        # All methods are safe to call concurrently from multiple threads.
         class SynchronousInstrument
           attr_reader :exemplar_reservoir
 

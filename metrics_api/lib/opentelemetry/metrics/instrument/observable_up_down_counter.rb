@@ -8,6 +8,8 @@ module OpenTelemetry
   module Metrics
     module Instrument
       # No-op implementation of ObservableUpDownCounter.
+      #
+      # All methods are safe to call concurrently from multiple threads.
       class ObservableUpDownCounter
         # Observe the ObservableUpDownCounter with fixed timeout duration.
         #

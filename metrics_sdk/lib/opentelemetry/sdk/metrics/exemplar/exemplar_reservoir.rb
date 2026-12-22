@@ -10,6 +10,10 @@ module OpenTelemetry
       module Exemplar
         # ExemplarReservoir base class
         # Subclasses must implement offer and collect methods
+        #
+        # The SDK may call {#offer} and {#collect} from more than one thread, so
+        # implementations must be safe to call concurrently. The built-in
+        # reservoirs are not synchronized yet; see issue #2367.
         class ExemplarReservoir
           # Store the info into exemplars bucket
           #

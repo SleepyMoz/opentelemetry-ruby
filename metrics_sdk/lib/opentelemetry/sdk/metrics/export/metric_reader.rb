@@ -11,6 +11,8 @@ module OpenTelemetry
         # MetricReader provides a minimal example implementation.
         # It is not required to subclass this class to provide an implementation
         # of MetricReader, provided the interface is satisfied.
+        #
+        # All methods are safe to call concurrently from multiple threads.
         class MetricReader
           attr_reader :metric_store, :metric_producers, :resource
 

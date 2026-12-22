@@ -10,6 +10,8 @@ module OpenTelemetry
       module Instrument
         # {ObservableUpDownCounter} is the SDK implementation of {OpenTelemetry::SDK::Metrics::Instrument::AsynchronousInstrument}.
         # Asynchronous UpDownCounter is an asynchronous Instrument which reports additive value(s) (e.g. the process heap size)
+        #
+        # All methods are safe to call concurrently from multiple threads.
         class ObservableUpDownCounter < OpenTelemetry::SDK::Metrics::Instrument::AsynchronousInstrument
           # Returns the instrument kind as a Symbol
           #

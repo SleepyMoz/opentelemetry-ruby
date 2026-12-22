@@ -8,6 +8,8 @@ module OpenTelemetry
   module Metrics
     module Instrument
       # No-op implementation of UpDownCounter.
+      #
+      # All methods are safe to call concurrently from multiple threads.
       class UpDownCounter
         # Increment or decrement the UpDownCounter by a fixed amount.
         #

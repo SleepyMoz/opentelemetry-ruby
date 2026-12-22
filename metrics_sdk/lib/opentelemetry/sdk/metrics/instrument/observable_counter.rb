@@ -10,6 +10,8 @@ module OpenTelemetry
       module Instrument
         # {ObservableCounter} is the SDK implementation of {OpenTelemetry::SDK::Metrics::Instrument::AsynchronousInstrument}.
         # Asynchronous Counter is an asynchronous Instrument which reports monotonically increasing value(s) when the instrument is being observed.
+        #
+        # All methods are safe to call concurrently from multiple threads.
         class ObservableCounter < OpenTelemetry::SDK::Metrics::Instrument::AsynchronousInstrument
           # Returns the instrument kind as a Symbol
           #

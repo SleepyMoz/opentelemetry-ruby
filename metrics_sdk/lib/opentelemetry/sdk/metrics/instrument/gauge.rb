@@ -9,6 +9,8 @@ module OpenTelemetry
     module Metrics
       module Instrument
         # {Gauge} is the SDK implementation of {OpenTelemetry::Metrics::Gauge}.
+        #
+        # All methods are safe to call concurrently from multiple threads.
         class Gauge < OpenTelemetry::SDK::Metrics::Instrument::SynchronousInstrument
           # Returns the instrument kind as a Symbol
           #

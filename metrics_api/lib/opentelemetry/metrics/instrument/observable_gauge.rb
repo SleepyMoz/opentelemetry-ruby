@@ -8,6 +8,8 @@ module OpenTelemetry
   module Metrics
     module Instrument
       # No-op implementation of ObservableGauge.
+      #
+      # All methods are safe to call concurrently from multiple threads.
       class ObservableGauge
         # Observe the ObservableGauge with fixed timeout duration.
         #

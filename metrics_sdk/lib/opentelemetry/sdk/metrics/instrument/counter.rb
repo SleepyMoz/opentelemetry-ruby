@@ -9,6 +9,8 @@ module OpenTelemetry
     module Metrics
       module Instrument
         # {Counter} is the SDK implementation of {OpenTelemetry::Metrics::Counter}.
+        #
+        # All methods are safe to call concurrently from multiple threads.
         class Counter < OpenTelemetry::SDK::Metrics::Instrument::SynchronousInstrument
           # Returns the instrument kind as a Symbol
           #
