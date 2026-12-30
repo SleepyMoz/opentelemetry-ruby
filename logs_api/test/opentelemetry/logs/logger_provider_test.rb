@@ -18,5 +18,18 @@ describe OpenTelemetry::Logs::LoggerProvider do
         logger_provider.logger(**args2)
       )
     end
+
+    it 'accepts attributes' do
+      logger = logger_provider.logger(name: 'component', attributes: { 'key' => 'value' })
+
+      assert_instance_of(OpenTelemetry::Logs::Logger, logger)
+    end
+
+    it 'treats nil attributes the same as no attributes' do
+      assert_same(
+        logger_provider.logger(name: 'component'),
+        logger_provider.logger(name: 'component', attributes: nil)
+      )
+    end
   end
 end

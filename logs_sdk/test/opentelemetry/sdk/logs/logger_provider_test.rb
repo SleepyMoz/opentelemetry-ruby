@@ -93,6 +93,26 @@ describe OpenTelemetry::SDK::Logs::LoggerProvider do
       assert_equal(version, logger.instance_variable_get(:@instrumentation_scope).version)
     end
 
+    it 'sets scope attributes to an empty hash if nil' do
+      logger = logger_provider.logger(name: 'name', attributes: nil)
+      assert_equal({}, logger.instance_variable_get(:@instrumentation_scope).attributes)
+    end
+
+    it 'creates a new logger with the passed-in scope attributes' do
+      attributes = { 'key' => 'value' }
+      logger = logger_provider.logger(name: 'name', attributes: attributes)
+      assert_equal(attributes, logger.instance_variable_get(:@instrumentation_scope).attributes)
+    end
+
+    it 'does not allow mutation of scope attributes after logger creation' do
+      attributes = { 'key' => 'value' }
+      logger_provider.logger(name: 'name', attributes: attributes)
+      attributes['key'] = 'mutated'
+
+      logger = logger_provider.logger(name: 'name', attributes: { 'key' => 'value' })
+      assert_equal({ 'key' => 'value' }, logger.instance_variable_get(:@instrumentation_scope).attributes)
+    end
+
     it 'returns a no-op logger if the provider is stopped' do
       logger_provider.shutdown
       logger = logger_provider.logger(name: 'name', version: 'version')
@@ -268,6 +288,34 @@ describe OpenTelemetry::SDK::Logs::LoggerProvider do
       logger2 = logger_provider.logger(name: nil, version: nil)
 
       assert_instance_of(Logs::Logger, logger)
+      assert_same(logger, logger2)
+    end
+
+    it 'reuses the same logger for the same name, version, and attributes' do
+      logger = logger_provider.logger(name: 'name', version: '1.0', attributes: { 'key' => 'value' })
+      logger2 = logger_provider.logger(name: 'name', version: '1.0', attributes: { 'key' => 'value' })
+
+      assert_same(logger, logger2)
+    end
+
+    it 'returns different loggers for the same name and version with different attributes' do
+      logger = logger_provider.logger(name: 'name', version: '1.0', attributes: { 'key' => 'value1' })
+      logger2 = logger_provider.logger(name: 'name', version: '1.0', attributes: { 'key' => 'value2' })
+
+      refute_same(logger, logger2)
+    end
+
+    it 'returns different loggers for attributes versus no attributes' do
+      logger = logger_provider.logger(name: 'name', version: '1.0')
+      logger2 = logger_provider.logger(name: 'name', version: '1.0', attributes: { 'key' => 'value' })
+
+      refute_same(logger, logger2)
+    end
+
+    it 'treats nil attributes the same as no attributes' do
+      logger = logger_provider.logger(name: 'name', version: '1.0')
+      logger2 = logger_provider.logger(name: 'name', version: '1.0', attributes: nil)
+
       assert_same(logger, logger2)
     end
   end

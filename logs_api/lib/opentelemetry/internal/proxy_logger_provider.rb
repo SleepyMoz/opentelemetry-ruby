@@ -13,7 +13,7 @@ module OpenTelemetry
     # It delegates to a "real" LoggerProvider after the global logger provider is registered.
     # It returns {ProxyLogger} instances until the delegate is installed.
     class ProxyLoggerProvider < Logs::LoggerProvider
-      Key = Struct.new(:name, :version)
+      Key = Struct.new(:name, :version, :attributes)
       private_constant(:Key)
       # Returns a new {ProxyLoggerProvider} instance.
       #
@@ -38,7 +38,9 @@ module OpenTelemetry
 
         @mutex.synchronize do
           @delegate = provider
-          @registry.each { |key, logger| logger.delegate = provider.logger(name: key.name, version: key.version) }
+          @registry.each do |key, logger|
+            logger.delegate = provider.logger(name: key.name, version: key.version, attributes: key.attributes)
+          end
         end
       end
 
@@ -46,13 +48,15 @@ module OpenTelemetry
       #
       # @param [String] name Instrumentation scope name
       # @param [optional String] version Instrumentation scope version
+      # @param [optional Hash{String => String, Numeric, Boolean, Array<String, Numeric, Boolean>}] attributes
+      #   Instrumentation scope attributes
       #
       # @return [Logger]
-      def logger(name:, version: nil)
+      def logger(name:, version: nil, attributes: nil)
         @mutex.synchronize do
-          return @delegate.logger(name: name, version: version) unless @delegate.nil?
+          return @delegate.logger(name: name, version: version, attributes: attributes) unless @delegate.nil?
 
-          @registry[Key.new(name, version)] ||= ProxyLogger.new
+          @registry[Key.new(name, version, attributes)] ||= ProxyLogger.new
         end
       end
     end

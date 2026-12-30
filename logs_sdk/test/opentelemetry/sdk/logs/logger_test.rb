@@ -10,6 +10,34 @@ describe OpenTelemetry::SDK::Logs::Logger do
   let(:logger_provider) { OpenTelemetry::SDK::Logs::LoggerProvider.new }
   let(:logger) { logger_provider.logger(name: 'default_logger') }
 
+  describe 'instrumentation scope attributes' do
+    let(:exporter) { OpenTelemetry::SDK::Logs::Export::InMemoryLogRecordExporter.new }
+
+    before do
+      logger_provider.add_log_record_processor(
+        OpenTelemetry::SDK::Logs::Export::SimpleLogRecordProcessor.new(exporter)
+      )
+    end
+
+    it 'exposes scope attributes on emitted log records' do
+      attributes = { 'key' => 'value' }
+      logger = logger_provider.logger(name: 'logger', version: '1.0', attributes: attributes)
+      logger.on_emit(body: 'hello')
+
+      scope = exporter.emitted_log_records.last.instrumentation_scope
+      assert_equal('logger', scope.name)
+      assert_equal('1.0', scope.version)
+      assert_equal(attributes, scope.attributes)
+    end
+
+    it 'exposes empty scope attributes when none are provided' do
+      logger.on_emit(body: 'hello')
+
+      scope = exporter.emitted_log_records.last.instrumentation_scope
+      assert_equal({}, scope.attributes)
+    end
+  end
+
   describe '#on_emit' do
     it 'creates a new LogRecord' do
       output = 'chocolate cherry'

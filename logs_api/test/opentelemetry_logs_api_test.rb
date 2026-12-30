@@ -22,8 +22,8 @@ describe OpenTelemetry::Internal do
   class CustomLoggerProvider < OpenTelemetry::Logs::LoggerProvider
     attr_reader :requested
 
-    def logger(name:, version: nil)
-      @requested = { name: name, version: version }
+    def logger(name:, version: nil, attributes: nil)
+      @requested = { name: name, version: version, attributes: attributes }
       @logger ||= CustomLogger.new
     end
   end
@@ -95,7 +95,33 @@ describe OpenTelemetry::Internal do
       OpenTelemetry::Internal.logger_provider.logger(name: 'component', version: '1.0')
       custom_logger_provider = CustomLoggerProvider.new
       OpenTelemetry::Internal.logger_provider = custom_logger_provider
-      _(custom_logger_provider.requested).must_equal({ name: 'component', version: '1.0' })
+      _(custom_logger_provider.requested).must_equal({ name: 'component', version: '1.0', attributes: nil })
+    end
+
+    it 'passes the instrumentation scope attributes through when upgrading a proxy logger' do
+      attributes = { 'key' => 'value' }
+      OpenTelemetry::Internal.logger_provider.logger(name: 'component', version: '1.0', attributes: attributes)
+      custom_logger_provider = CustomLoggerProvider.new
+      OpenTelemetry::Internal.logger_provider = custom_logger_provider
+      _(custom_logger_provider.requested).must_equal({ name: 'component', version: '1.0', attributes: attributes })
+    end
+
+    it 'reuses proxy loggers with the same instrumentation scope and attributes' do
+      provider = OpenTelemetry::Internal::ProxyLoggerProvider.new
+
+      logger_a = provider.logger(name: 'component', version: '1.0', attributes: { 'key' => 'value' })
+      logger_b = provider.logger(name: 'component', version: '1.0', attributes: { 'key' => 'value' })
+
+      _(logger_a).must_be_same_as(logger_b)
+    end
+
+    it 'creates distinct proxy loggers for different instrumentation scope attributes' do
+      provider = OpenTelemetry::Internal::ProxyLoggerProvider.new
+
+      logger_a = provider.logger(name: 'component', version: '1.0', attributes: { 'key' => 'value1' })
+      logger_b = provider.logger(name: 'component', version: '1.0', attributes: { 'key' => 'value2' })
+
+      _(logger_a).wont_be_same_as(logger_b)
     end
 
     it 'forwards log record fields through an upgraded proxy logger' do

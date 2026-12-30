@@ -15,9 +15,11 @@ module OpenTelemetry
       #
       # @param [String] name Instrumentation scope name
       # @param [optional String] version Instrumentation scope version
+      # @param [optional Hash{String => String, Numeric, Boolean, Array<String, Numeric, Boolean>}] attributes
+      #   Instrumentation scope attributes
       #
       # @return [OpenTelemetry::Logs::Logger]
-      def logger(name:, version: nil)
+      def logger(name:, version: nil, attributes: nil)
         @logger ||= NOOP_LOGGER
       end
     end

@@ -9,8 +9,10 @@ module OpenTelemetry
     module Logs
       # The SDK implementation of OpenTelemetry::Logs::LoggerProvider.
       class LoggerProvider < OpenTelemetry::Logs::LoggerProvider
-        Key = Struct.new(:name, :version)
-        private_constant(:Key)
+        EMPTY_ATTRIBUTES = {}.freeze
+
+        Key = Struct.new(:name, :version, :attributes)
+        private_constant(:Key, :EMPTY_ATTRIBUTES)
 
         UNEXPECTED_ERROR_MESSAGE = 'unexpected error in ' \
                                    'OpenTelemetry::SDK::Logs::LoggerProvider#%s'
@@ -37,11 +39,13 @@ module OpenTelemetry
 
         # Returns an {OpenTelemetry::SDK::Logs::Logger} instance.
         #
-        # @param [String] name Instrumentation package name
-        # @param [optional String] version Instrumentation package version
+        # @param [String] name Instrumentation scope name
+        # @param [optional String] version Instrumentation scope version
+        # @param [optional Hash{String => String, Numeric, Boolean, Array<String, Numeric, Boolean>}] attributes
+        #   Instrumentation scope attributes
         #
         # @return [OpenTelemetry::SDK::Logs::Logger]
-        def logger(name:, version: nil)
+        def logger(name:, version: nil, attributes: nil)
           if @stopped
             OpenTelemetry.logger.warn(
               'LoggerProvider#logger called on a stopped LoggerProvider. ' \
@@ -51,6 +55,7 @@ module OpenTelemetry
           end
 
           version ||= ''
+          attributes = attributes&.dup&.freeze || EMPTY_ATTRIBUTES
 
           if !name.is_a?(String) || name.empty?
             OpenTelemetry.logger.warn('LoggerProvider#logger called with an ' \
@@ -58,7 +63,7 @@ module OpenTelemetry
           end
 
           @registry_mutex.synchronize do
-            @registry[Key.new(name, version)] ||= Logger.new(name, version, self)
+            @registry[Key.new(name, version, attributes)] ||= Logger.new(name, version, self, attributes: attributes)
           end
         end
 

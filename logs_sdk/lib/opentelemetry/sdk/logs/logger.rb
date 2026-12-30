@@ -15,14 +15,16 @@ module OpenTelemetry
         # not be called directly. New loggers should be created using
         # {LoggerProvider#logger}.
         #
-        # @param [String] name Instrumentation package name
-        # @param [String] version Instrumentation package version
+        # @param [String] name Instrumentation scope name
+        # @param [String] version Instrumentation scope version
         # @param [LoggerProvider] logger_provider The {LoggerProvider} that
         #   initialized the logger
+        # @param [optional Hash{String => String, Numeric, Boolean, Array<String, Numeric, Boolean>}] attributes
+        #   Instrumentation scope attributes
         #
         # @return [OpenTelemetry::SDK::Logs::Logger]
-        def initialize(name, version, logger_provider)
-          @instrumentation_scope = InstrumentationScope.new(name, version)
+        def initialize(name, version, logger_provider, attributes: nil)
+          @instrumentation_scope = InstrumentationScope.new(name, version, attributes || {}.freeze)
           @logger_provider = logger_provider
         end
 
